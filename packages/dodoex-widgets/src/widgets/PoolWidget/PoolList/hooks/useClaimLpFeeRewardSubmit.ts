@@ -19,16 +19,24 @@ export interface LpFeeRewardClaimData {
  */
 export function useClaimLpFeeRewardSubmit({
   reward,
+  chainId,
   successBack,
 }: {
   reward: LpFeeRewardClaimData | undefined;
+  /** Reward chain. When set, the claim is refused on any other chain. */
+  chainId?: number;
   successBack?: () => void;
 }) {
-  const { account } = useWalletInfo();
+  const { account, connectedChainId } = useWalletInfo();
   const submission = useSubmission();
 
   return useMutation({
     mutationFn: async () => {
+      if (chainId && connectedChainId !== chainId) {
+        throw new Error(
+          `LP fee reward must be claimed on chain ${chainId}, current chain is ${connectedChainId}`,
+        );
+      }
       if (
         !account ||
         !reward?.claimContract ||

@@ -4,6 +4,7 @@ import { Trans, t } from '@lingui/macro';
 import { useQuery } from '@tanstack/react-query';
 import BigNumber from 'bignumber.js';
 import { useUserOptions } from '../../../../components/UserOptionsProvider';
+import NeedConnectButton from '../../../../components/ConnectWallet/NeedConnectButton';
 import { useGraphQLRequests } from '../../../../hooks/useGraphQLRequests';
 import { useWalletInfo } from '../../../../hooks/ConnectWallet/useWalletInfo';
 import { useWidgetDevice } from '../../../../hooks/style/useWidgetDevice';
@@ -33,7 +34,7 @@ export default function LpFeeRewardBanner() {
   const theme = useTheme();
   const { isMobile } = useWidgetDevice();
   const { lpFeeRewardActivity } = useUserOptions();
-  const { account } = useWalletInfo();
+  const { account, connectedChainId } = useWalletInfo();
   const graphQLRequests = useGraphQLRequests();
 
   // Use the theme's primary color for the banner so it adapts to the host
@@ -59,8 +60,10 @@ export default function LpFeeRewardBanner() {
   });
 
   const reward = data?.lp_fee_reward_getUserReward;
+  const rewardChainId = lpFeeRewardActivity?.chainId;
   const claimMutation = useClaimLpFeeRewardSubmit({
     reward,
+    chainId: rewardChainId,
     // Refresh the reward so the status flips to CLAIMED after a successful claim.
     successBack: () => {
       refetch();
@@ -88,6 +91,29 @@ export default function LpFeeRewardBanner() {
   );
   // Only CLAIMABLE enables the button (ESTIMATING/CLAIMED/NOT_ELIGIBLE disable it).
   const claimDisabled = !account || !isClaimable || claimMutation.isPending;
+  // Only gate on chain when the integrator specifies the reward chain, so
+  // existing configs without `chainId` keep the previous behavior.
+  const needSwitchChain =
+    !!account && !!rewardChainId && connectedChainId !== rewardChainId;
+
+  const buttonProps = {
+    fullWidth: isMobile,
+    backgroundColor: bannerColor,
+    sx: {
+      position: 'relative',
+      zIndex: 1,
+      minWidth: 100,
+      color: theme.palette.primary.main,
+      fontWeight: 600,
+      '&:hover': {
+        backgroundColor: alpha(bannerColor, 0.85),
+      },
+      '&:disabled': {
+        backgroundColor: alpha(bannerColor, 0.4),
+        color: alpha(bannerColor, 0.6),
+      },
+    },
+  } as const;
 
   const rewardAmount = (
     <Box
@@ -121,26 +147,13 @@ export default function LpFeeRewardBanner() {
     </Box>
   );
 
-  const claimButton = (
+  const claimButton = needSwitchChain ? (
+    <NeedConnectButton chainId={rewardChainId} {...buttonProps} />
+  ) : (
     <Button
+      {...buttonProps}
       disabled={claimDisabled}
       isLoading={claimMutation.isPending}
-      fullWidth={isMobile}
-      backgroundColor={bannerColor}
-      sx={{
-        position: 'relative',
-        zIndex: 1,
-        minWidth: 100,
-        color: theme.palette.primary.main,
-        fontWeight: 600,
-        '&:hover': {
-          backgroundColor: alpha(bannerColor, 0.85),
-        },
-        '&:disabled': {
-          backgroundColor: alpha(bannerColor, 0.4),
-          color: alpha(bannerColor, 0.6),
-        },
-      }}
       onClick={() => {
         if (claimDisabled) return;
         claimMutation.mutate();

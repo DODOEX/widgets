@@ -75,6 +75,13 @@ export interface LpFeeRewardActivity {
   myRewardsTooltip?: string;
   /** Optional reward period id. When omitted, the backend picks the current/most-recent period. */
   periodId?: string;
+  /**
+   * Chain the reward is claimed on (where `claimContract` is deployed). When
+   * provided and the connected wallet is on another chain, the claim button
+   * becomes a "Switch to <chain>" button. When omitted, the claim is sent on
+   * the currently connected chain (previous behavior).
+   */
+  chainId?: number;
 }
 
 export interface WidgetProps
