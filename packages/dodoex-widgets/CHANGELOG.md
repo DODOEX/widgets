@@ -1,3 +1,27 @@
+# [@dodoex/widgets-v3.20.0](https://github.com/DODOEX/widgets/compare/@dodoex/widgets-v3.19.0...@dodoex/widgets-v3.20.0) (2026-12-14)
+
+
+### Bug Fixes
+
+* **pharos:** use PROS symbol for Pharos mainnet basic token ([1693b26](https://github.com/DODOEX/widgets/commit/1693b26da3bc7e338c1714ccc863ffc253f183cc))
+* **pool:** fix private pool queries and synchronize operations ([9a39862](https://github.com/DODOEX/widgets/commit/9a398621093dd67a7a8ff5e8ca9b6b032f115c60))
+* **pool:** scope AMM V2 curator router to Pharos mainnet ([95175ac](https://github.com/DODOEX/widgets/commit/95175ac23ce87a52d5a62ac2e89a3b45e0dd9d43))
+* **pool:** update removal limits and curator router ([35c40bc](https://github.com/DODOEX/widgets/commit/35c40bc1680f2b9337f19030b7ae72710cfd56bd))
+* **pool:** use full LP fee rate for GSP creation ([5d1d848](https://github.com/DODOEX/widgets/commit/5d1d8483c43c77e2c7face94975309ebadbc81e7))
+* **widgets:** avoid chained provider subscriptions ([507c86a](https://github.com/DODOEX/widgets/commit/507c86a7a57ee441dd2765df92000f6ef12bd6a3))
+
+
+### Features
+
+* add rise && pharos mainnet ([10c31ea](https://github.com/DODOEX/widgets/commit/10c31ea22d98f4635522526c864a6bec8552e374))
+* **api:** read DODOV2Proxy02 from dodo-contract-request ([9c4c89e](https://github.com/DODOEX/widgets/commit/9c4c89eb9bbdb810ce58596955956b28f71cc644))
+* **pool:** add hideCreatePoolTypes to hide create pool entries ([300a816](https://github.com/DODOEX/widgets/commit/300a816db13290d58f2a46d969e88934f5e3368c))
+* **pool:** add LP fee reward (liquidity mining) banner, badge & claim ([ff782b2](https://github.com/DODOEX/widgets/commit/ff782b21f52bd05f89e677daa6bc41ce56ccde23))
+* **pool:** add optional chainId to LP fee reward activity ([fdd48df](https://github.com/DODOEX/widgets/commit/fdd48df95a7fcc456d3972ca021fe5e4942ce408))
+* resolve AMM V2 router by pool ([f2e7635](https://github.com/DODOEX/widgets/commit/f2e7635d831bc19656feca6b4f6d293eeb09e184))
+* support external walletState injection via useWalletInfo ([36c55e2](https://github.com/DODOEX/widgets/commit/36c55e29267458db81c129e7dbb7828500e185f1))
+* **widgets:** support external pool selection ([2c46a0d](https://github.com/DODOEX/widgets/commit/2c46a0d9e59b92a6b18a66e37b3e96d44657f152))
+
 # [@dodoex/widgets-v3.10.0](https://github.com/DODOEX/widgets/compare/@dodoex/widgets-v3.9.0...@dodoex/widgets-v3.10.0) (2025-11-27)
 
 
