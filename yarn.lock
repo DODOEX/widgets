@@ -1409,10 +1409,10 @@
     ethers "^6.13.2"
     https-proxy-agent "^7.0.5"
 
-"@dodoex/dodo-contract-request@^1.35.0-alpha.2":
-  version "1.35.0-alpha.2"
-  resolved "https://registry.yarnpkg.com/@dodoex/dodo-contract-request/-/dodo-contract-request-1.35.0-alpha.2.tgz#be5f77553104aac846f2b65b3726239867e322d1"
-  integrity sha512-xPlRQB7X6ABeyJRFGaeF8ILh1Q64e1CDXus8rX9TN0msxihIQXKN1BgH2l9lCkHDaBT7oU67YPnIzXgmhTlgCQ==
+"@dodoex/dodo-contract-request@^1.36.0":
+  version "1.36.0"
+  resolved "https://registry.yarnpkg.com/@dodoex/dodo-contract-request/-/dodo-contract-request-1.36.0.tgz#331a2550fb78090c031c6a2f333c5d8508543428"
+  integrity sha512-42l+FpubBgVsOzCcYFenHyL5xZL78jJ8fosLH0P+6Z/zYmMaRUrKzM5V9jI8xzoBwtS8xipxPV6oMJEm1Rab8g==
   dependencies:
     typescript "^5"
 

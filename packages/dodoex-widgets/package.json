@@ -61,7 +61,7 @@
     "@dodoex/api": "^3.9.0-alpha.4",
     "@dodoex/components": "^3.3.0",
     "@dodoex/contract-request": "^1.3.0",
-    "@dodoex/dodo-contract-request": "^1.35.0-alpha.2",
+    "@dodoex/dodo-contract-request": "^1.36.0",
     "@dodoex/icons": "^2.1.0",
     "@emotion/react": "^11.10.0",
     "@emotion/styled": "^11.10.0",
