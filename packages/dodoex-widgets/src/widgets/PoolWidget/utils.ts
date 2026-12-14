@@ -16,7 +16,15 @@ export const ammV3Api = new AMMV3Api({
   contractRequests,
 });
 
-const LP_MT_CURATOR_ROUTER = '0x14f06FE99a1264825C99FB1C8E05A90036e89d0A';
+/**
+ * Router for curator AMM V2 pools (pools implementing `lpMtCurator()`), keyed
+ * by chain. Only deployed on chains listed here; other chains always fall back
+ * to the standard router so tokens are never approved/sent to an address
+ * without the curator router deployed.
+ */
+const LP_MT_CURATOR_ROUTER_MAP: Partial<Record<ChainId, string>> = {
+  [ChainId.PHAROS]: '0x14f06FE99a1264825C99FB1C8E05A90036e89d0A',
+};
 const LP_MT_CURATOR_ABI = ['function lpMtCurator() view returns (address)'];
 
 function isMissingLpMtCurator(error: unknown) {
@@ -34,7 +42,8 @@ export async function getAMMV2RouterAddress(
 ) {
   if (!chainId) return undefined;
 
-  if (poolAddress) {
+  const curatorRouter = LP_MT_CURATOR_ROUTER_MAP[chainId as ChainId];
+  if (poolAddress && curatorRouter) {
     try {
       const pool = contractRequests.getContract(
         chainId,
@@ -42,7 +51,7 @@ export async function getAMMV2RouterAddress(
         LP_MT_CURATOR_ABI,
       );
       await pool.lpMtCurator();
-      return LP_MT_CURATOR_ROUTER;
+      return curatorRouter;
     } catch (error) {
       if (!isMissingLpMtCurator(error)) {
         throw error;
