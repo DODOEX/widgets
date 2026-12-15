@@ -1,6 +1,6 @@
 {
   "name": "@dodoex/widgets",
-  "version": "3.20.0-alpha.18",
+  "version": "3.20.0-alpha.19",
   "description": "DODO Widgets",
   "source": "src/index.tsx",
   "types": "dist/types/index.d.ts",
