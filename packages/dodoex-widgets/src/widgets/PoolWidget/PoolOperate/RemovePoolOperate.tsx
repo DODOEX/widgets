@@ -58,10 +58,11 @@ export function RemovePoolOperate({
   const { account } = useWalletInfo();
   const baseOverride = balanceInfo.userBaseLpToTokenBalance;
   const quoteOverride = balanceInfo.userQuoteLpToTokenBalance;
-  const overrideBalanceLoading = balanceInfo.loading;
+  const overrideBalanceLoading = balanceInfo.withdrawAmountLoading;
 
   const { slipper, setSlipper, slipperValue, resetSlipper } = useSlipper({
     address: pool?.address,
+    type: pool?.type,
   });
 
   const { isBase, checkToken, checkTokenType, setCheckToken } =
@@ -242,8 +243,8 @@ export function RemovePoolOperate({
     !pool ||
     isOverBalance ||
     !midPrice ||
-    !!balanceInfo.loading ||
-    !!balanceInfo.error ||
+    !!balanceInfo.withdrawAmountLoading ||
+    !!balanceInfo.withdrawAmountError ||
     amountCheckedDisabled ||
     !!withdrawInfo.error ||
     withdrawInfo.loading ||
@@ -358,7 +359,7 @@ export function RemovePoolOperate({
         >
           {mode === RemoveMode.percentage ? (
             <SliderPercentageCard
-              disabled={balanceInfo.loading || !canOperate}
+              disabled={balanceInfo.withdrawAmountLoading || !canOperate}
               value={sliderPercentage}
               onChange={handleChangeSliderPercentage}
             />
@@ -371,7 +372,7 @@ export function RemovePoolOperate({
               onInputChange={
                 isBase ? handleChangeBaseAmount : handleChangeQuoteAmount
               }
-              readOnly={balanceInfo.loading || !canOperate}
+              readOnly={balanceInfo.withdrawAmountLoading || !canOperate}
               overrideBalance={isBase ? baseOverride : quoteOverride}
               overrideBalanceLoading={overrideBalanceLoading}
             />
@@ -383,7 +384,7 @@ export function RemovePoolOperate({
                 canClickBalance
                 showPercentage
                 onInputChange={handleChangeBaseAmount}
-                readOnly={balanceInfo.loading || !canOperate}
+                readOnly={balanceInfo.withdrawAmountLoading || !canOperate}
                 overrideBalance={baseOverride}
                 overrideBalanceLoading={overrideBalanceLoading}
               />
@@ -397,7 +398,7 @@ export function RemovePoolOperate({
                   canClickBalance
                   showPercentage
                   onInputChange={handleChangeQuoteAmount}
-                  readOnly={balanceInfo.loading || !canOperate || isSinglePool}
+                  readOnly={balanceInfo.withdrawAmountLoading || !canOperate || isSinglePool}
                   overrideBalance={quoteOverride}
                   overrideBalanceLoading={overrideBalanceLoading}
                 />
@@ -406,7 +407,7 @@ export function RemovePoolOperate({
           )}
         </Box>
         <LoadingSkeleton
-          loading={balanceInfo.loading || amountLoading}
+          loading={balanceInfo.withdrawAmountLoading || amountLoading}
           sx={{
             mt: 8,
           }}

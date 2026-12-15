@@ -2,6 +2,7 @@ import { PoolType } from '@dodoex/api';
 import { useQuery } from '@tanstack/react-query';
 import { BigNumber } from 'bignumber.js';
 import { poolApi } from '../utils';
+import { fetchAMMV2MintFeeLiquidity } from './ammV2MintFee';
 
 type Balance = BigNumber | null | undefined;
 
@@ -165,8 +166,34 @@ export function usePoolBalanceInfo({
     ),
   );
 
+  const isAMMV2 = type === 'AMMV2';
+  const ammV2MintFeeQuery = useQuery({
+    queryKey: ['pool', 'ammV2MintFeeLiquidity', chainId, address],
+    enabled: isAMMV2 && !!chainId && !!address,
+    queryFn: () =>
+      fetchAMMV2MintFeeLiquidity(chainId as number, address as string),
+  });
+
   const totalBaseLpBalance = totalBaseLpQuery.data;
   const totalQuoteLpBalance = totalQuoteLpQuery.data;
+  /**
+   * AMM V2 `burn` first mints the protocol/curator fee LP (`_mintFee`) and then
+   * divides by the increased total supply, so withdrawable amounts must use
+   * that supply. Otherwise amountMin can exceed the real output and revert.
+   */
+  let withdrawTotalBaseLpBalance = totalBaseLpBalance;
+  if (isAMMV2) {
+    withdrawTotalBaseLpBalance =
+      totalBaseLpBalance &&
+      ammV2MintFeeQuery.data !== undefined &&
+      baseLpTokenDecimals !== undefined
+        ? totalBaseLpBalance.plus(
+            new BigNumber(ammV2MintFeeQuery.data.toString()).div(
+              new BigNumber(10).pow(baseLpTokenDecimals),
+            ),
+          )
+        : undefined;
+  }
   const { baseReserve, quoteReserve } = reserveQuery.data || {};
   const classicalBaseTarget = classicalTargetQuery.data?.baseTarget;
   const classicalQuoteTarget = classicalTargetQuery.data?.quoteTarget;
@@ -194,7 +221,7 @@ export function usePoolBalanceInfo({
     ? [new BigNumber(1), baseReserve]
     : getLpToTokenBalance(
         userBaseLpBalance,
-        totalBaseLpBalance,
+        withdrawTotalBaseLpBalance,
         baseReserve,
         classicalBaseTarget,
         address,
@@ -211,10 +238,10 @@ export function usePoolBalanceInfo({
       !quoteSupply &&
       !totalQuoteLpQuery.isLoading &&
       !totalQuoteLpQuery.error &&
-      totalBaseLpBalance
+      withdrawTotalBaseLpBalance
     ) {
       // There is only one supply and there is no quoteSupply
-      quoteSupply = totalBaseLpBalance;
+      quoteSupply = withdrawTotalBaseLpBalance;
     }
 
     // userQuoteLpQuery returns null after querying. This kind of pool does not distinguish the balance of baseLp or quoteLp. Here, the baseLp balance of the query is directly used for calculation.
@@ -263,6 +290,7 @@ export function usePoolBalanceInfo({
     totalQuoteLpQuery.refetch();
     reserveQuery.refetch();
     classicalTargetQuery.refetch();
+    if (isAMMV2) ammV2MintFeeQuery.refetch();
   };
 
   const userLpToTokenBalanceLoading =
@@ -278,6 +306,15 @@ export function usePoolBalanceInfo({
     totalQuoteLpQuery.isError ||
     reserveQuery.isError ||
     classicalTargetQuery.isError;
+
+  /**
+   * Only the remove flow depends on the AMM V2 fee mint, so it is exposed
+   * separately instead of blocking add/mining panels via `loading`/`error`.
+   */
+  const withdrawAmountLoading =
+    userLpToTokenBalanceLoading || ammV2MintFeeQuery.isLoading;
+  const withdrawAmountError =
+    userLpToTokenBalanceError || ammV2MintFeeQuery.isError;
 
   const isSinglePool =
     pool?.type === 'DVM' && (!quoteReserve || quoteReserve.isZero());
@@ -317,6 +354,10 @@ export function usePoolBalanceInfo({
     userLpToTokenBalanceError,
 
     userLpToTokenBalanceRefetch,
+
+    /** Includes the AMM V2 fee mint query; use to gate removing liquidity */
+    withdrawAmountLoading,
+    withdrawAmountError,
 
     error: userLpToTokenBalanceError,
     loading: userLpToTokenBalanceLoading,
