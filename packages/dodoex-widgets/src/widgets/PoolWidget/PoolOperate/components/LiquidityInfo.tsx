@@ -455,7 +455,7 @@ export default function LiquidityInfo({
                           {
                             token: pool.baseToken,
                             balance: balanceInfo?.userBaseLpToTokenBalance,
-                            loading: balanceInfo.withdrawAmountLoading,
+                            loading: balanceInfo.userLpToTokenBalanceLoading,
                           },
                         ]
                       : undefined
@@ -474,7 +474,7 @@ export default function LiquidityInfo({
                           {
                             token: pool.quoteToken,
                             balance: balanceInfo?.userQuoteLpToTokenBalance,
-                            loading: balanceInfo.withdrawAmountLoading,
+                            loading: balanceInfo.userLpToTokenBalanceLoading,
                           },
                         ]
                       : undefined
@@ -498,14 +498,14 @@ export default function LiquidityInfo({
                           balance:
                             balanceInfo.userBaseLpToTokenBalance ||
                             new BigNumber(0),
-                          loading: balanceInfo.withdrawAmountLoading,
+                          loading: balanceInfo.userLpToTokenBalanceLoading,
                         },
                         {
                           token: pool.quoteToken,
                           balance:
                             balanceInfo.userQuoteLpToTokenBalance ||
                             new BigNumber(0),
-                          loading: balanceInfo.withdrawAmountLoading,
+                          loading: balanceInfo.userLpToTokenBalanceLoading,
                         },
                       ]
                     : undefined

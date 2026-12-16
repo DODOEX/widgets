@@ -1,4 +1,22 @@
-import { getAMMV2MintFeeLiquidity, sqrtBigInt } from './ammV2MintFee';
+import {
+  fetchUniswapV2PairKLast,
+  fetchUniswapV2PairLpMtRatio,
+} from '@dodoex/dodo-contract-request';
+import { BigNumber } from 'bignumber.js';
+import { formatUnits } from '@dodoex/contract-request';
+import {
+  fetchAMMV2MintFeeParams,
+  getAMMV2EffectiveTotalSupply,
+  getAMMV2MintFeeLiquidity,
+  getAMMV2WithdrawTotalSupply,
+  sqrtBigInt,
+} from './ammV2MintFee';
+
+jest.mock('@dodoex/dodo-contract-request', () => ({
+  ...jest.requireActual('@dodoex/dodo-contract-request'),
+  fetchUniswapV2PairKLast: jest.fn(),
+  fetchUniswapV2PairLpMtRatio: jest.fn(),
+}));
 
 /**
  * State snapshot of a Pharos mainnet curator AMM V2 pool (lpMtRatio = 2).
@@ -34,7 +52,8 @@ describe('getAMMV2MintFeeLiquidity', () => {
     const fee = getAMMV2MintFeeLiquidity(state);
     expect(fee).toBe(BigInt('8444337221365979546048'));
 
-    const effectiveSupply = state.totalSupply + fee;
+    const effectiveSupply = getAMMV2EffectiveTotalSupply(state);
+    expect(effectiveSupply).toBe(state.totalSupply + fee);
     expect((userLp * state.reserve0) / effectiveSupply).toBe(actual0);
     expect((userLp * state.reserve1) / effectiveSupply).toBe(actual1);
 
@@ -71,5 +90,59 @@ describe('getAMMV2MintFeeLiquidity', () => {
         lpMtRatio: BigInt(6),
       }),
     ).toBe(BigInt(90));
+  });
+});
+
+describe('getAMMV2WithdrawTotalSupply', () => {
+  it('converts the decimal-scaled pool reads back to wei exactly', () => {
+    const { userLp, actual0, actual1, ...state } = pharosCuratorPool;
+    // Same scaling as PoolApi: totalSupply via formatUnits, reserves via byWei.
+    const total = getAMMV2WithdrawTotalSupply({
+      totalSupply: new BigNumber(formatUnits(state.totalSupply, 18)),
+      baseReserve: new BigNumber(state.reserve0.toString()).div(10 ** 18),
+      quoteReserve: new BigNumber(state.reserve1.toString()).div(10 ** 18),
+      lpDecimals: 18,
+      baseDecimals: 18,
+      quoteDecimals: 18,
+      kLast: state.kLast,
+      lpMtRatio: state.lpMtRatio,
+    });
+    expect(total.times('1e18').toFixed()).toBe(
+      getAMMV2EffectiveTotalSupply(state).toString(),
+    );
+  });
+});
+
+describe('fetchAMMV2MintFeeParams', () => {
+  beforeEach(() => {
+    jest.mocked(fetchUniswapV2PairKLast).mockResolvedValue(BigInt(10000));
+  });
+
+  it('uses the pair lpMtRatio when available', async () => {
+    jest.mocked(fetchUniswapV2PairLpMtRatio).mockResolvedValue(BigInt(2));
+    await expect(fetchAMMV2MintFeeParams(1, '0x1')).resolves.toEqual({
+      kLast: BigInt(10000),
+      lpMtRatio: BigInt(2),
+    });
+  });
+
+  it('falls back to 1/6 when the pair has no lpMtRatio', async () => {
+    jest
+      .mocked(fetchUniswapV2PairLpMtRatio)
+      .mockRejectedValue(new Error('batchSend error, dataValid is false'));
+    await expect(fetchAMMV2MintFeeParams(1, '0x1')).resolves.toEqual({
+      kLast: BigInt(10000),
+      lpMtRatio: BigInt(6),
+    });
+  });
+
+  it('still fails when kLast fails', async () => {
+    jest.mocked(fetchUniswapV2PairLpMtRatio).mockResolvedValue(BigInt(2));
+    jest
+      .mocked(fetchUniswapV2PairKLast)
+      .mockRejectedValue(new Error('network down'));
+    await expect(fetchAMMV2MintFeeParams(1, '0x1')).rejects.toThrow(
+      'network down',
+    );
   });
 });

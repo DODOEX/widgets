@@ -39,7 +39,6 @@ import { toWei } from '../../../utils';
 import { TokenInfo } from '../../../hooks/Token';
 import { usePrevious } from '../../MiningWidget/hooks/usePrevious';
 import { useWalletInfo } from '../../../hooks/ConnectWallet/useWalletInfo';
-import { FailedList } from '../../../components/List/FailedList';
 
 export function RemovePoolOperate({
   submittedBack: submittedBackProps,
@@ -59,7 +58,7 @@ export function RemovePoolOperate({
   const { account } = useWalletInfo();
   const baseOverride = balanceInfo.userBaseLpToTokenBalance;
   const quoteOverride = balanceInfo.userQuoteLpToTokenBalance;
-  const overrideBalanceLoading = balanceInfo.withdrawAmountLoading;
+  const overrideBalanceLoading = balanceInfo.loading;
 
   const { slipper, setSlipper, slipperValue, resetSlipper } = useSlipper({
     address: pool?.address,
@@ -244,8 +243,8 @@ export function RemovePoolOperate({
     !pool ||
     isOverBalance ||
     !midPrice ||
-    !!balanceInfo.withdrawAmountLoading ||
-    !!balanceInfo.withdrawAmountError ||
+    !!balanceInfo.loading ||
+    !!balanceInfo.error ||
     amountCheckedDisabled ||
     !!withdrawInfo.error ||
     withdrawInfo.loading ||
@@ -300,20 +299,6 @@ export function RemovePoolOperate({
 
   const baseTokenBalanceUpdateLoading = false;
   const quoteBalanceUpdateLoading = false;
-
-  // General balance errors are handled by PoolOperateInner for the whole
-  // panel. The AMM V2 fee mint query only feeds withdrawable amounts, so its
-  // error is shown inside the remove tab and the add tab stays reachable.
-  if (balanceInfo.withdrawAmountError) {
-    return (
-      <FailedList
-        refresh={balanceInfo.refetch}
-        sx={{
-          my: 40,
-        }}
-      />
-    );
-  }
 
   return (
     <>
@@ -374,7 +359,7 @@ export function RemovePoolOperate({
         >
           {mode === RemoveMode.percentage ? (
             <SliderPercentageCard
-              disabled={balanceInfo.withdrawAmountLoading || !canOperate}
+              disabled={balanceInfo.loading || !canOperate}
               value={sliderPercentage}
               onChange={handleChangeSliderPercentage}
             />
@@ -387,7 +372,7 @@ export function RemovePoolOperate({
               onInputChange={
                 isBase ? handleChangeBaseAmount : handleChangeQuoteAmount
               }
-              readOnly={balanceInfo.withdrawAmountLoading || !canOperate}
+              readOnly={balanceInfo.loading || !canOperate}
               overrideBalance={isBase ? baseOverride : quoteOverride}
               overrideBalanceLoading={overrideBalanceLoading}
             />
@@ -399,7 +384,7 @@ export function RemovePoolOperate({
                 canClickBalance
                 showPercentage
                 onInputChange={handleChangeBaseAmount}
-                readOnly={balanceInfo.withdrawAmountLoading || !canOperate}
+                readOnly={balanceInfo.loading || !canOperate}
                 overrideBalance={baseOverride}
                 overrideBalanceLoading={overrideBalanceLoading}
               />
@@ -413,7 +398,7 @@ export function RemovePoolOperate({
                   canClickBalance
                   showPercentage
                   onInputChange={handleChangeQuoteAmount}
-                  readOnly={balanceInfo.withdrawAmountLoading || !canOperate || isSinglePool}
+                  readOnly={balanceInfo.loading || !canOperate || isSinglePool}
                   overrideBalance={quoteOverride}
                   overrideBalanceLoading={overrideBalanceLoading}
                 />
@@ -422,7 +407,7 @@ export function RemovePoolOperate({
           )}
         </Box>
         <LoadingSkeleton
-          loading={balanceInfo.withdrawAmountLoading || amountLoading}
+          loading={balanceInfo.loading || amountLoading}
           sx={{
             mt: 8,
           }}

@@ -1,10 +1,8 @@
 import {
-  fetchUniswapV2PairGetReserves,
   fetchUniswapV2PairKLast,
   fetchUniswapV2PairLpMtRatio,
-  fetchUniswapV2PairTotalSupply,
-  getUniswapV2Router02ContractAddressByChainId,
 } from '@dodoex/dodo-contract-request';
+import { BigNumber } from 'bignumber.js';
 
 /**
  * Original Uniswap V2 pairs hardcode the protocol fee to 1/6 of the growth in
@@ -61,26 +59,78 @@ export function getAMMV2MintFeeLiquidity({
   return numerator / denominator;
 }
 
-export async function fetchAMMV2MintFeeLiquidity(
+type AMMV2MintFeeState = Parameters<typeof getAMMV2MintFeeLiquidity>[0];
+
+/** Total supply `burn` divides by: current supply plus the fee LP minted first. */
+export function getAMMV2EffectiveTotalSupply(state: AMMV2MintFeeState): bigint {
+  return state.totalSupply + getAMMV2MintFeeLiquidity(state);
+}
+
+/** Pool reads are decimal-scaled exactly (formatUnits/byWei), so scale back. */
+function toRawAmount(amount: BigNumber, decimals: number): bigint {
+  return BigInt(
+    new BigNumber(amount)
+      .times(new BigNumber(10).pow(decimals))
+      .integerValue()
+      .toFixed(),
+  );
+}
+
+/**
+ * Effective total supply in LP units, from the totalSupply/reserves the pool
+ * already queries plus `kLast`/`lpMtRatio`. Those queries are refetched
+ * together and batched into one multicall, so they read the same block.
+ */
+export function getAMMV2WithdrawTotalSupply({
+  totalSupply,
+  baseReserve,
+  quoteReserve,
+  lpDecimals,
+  baseDecimals,
+  quoteDecimals,
+  kLast,
+  lpMtRatio,
+}: {
+  totalSupply: BigNumber;
+  baseReserve: BigNumber;
+  quoteReserve: BigNumber;
+  lpDecimals: number;
+  baseDecimals: number;
+  quoteDecimals: number;
+  kLast: bigint;
+  lpMtRatio: bigint;
+}): BigNumber {
+  const effective = getAMMV2EffectiveTotalSupply({
+    totalSupply: toRawAmount(totalSupply, lpDecimals),
+    // The product is symmetric, so the base/quote vs token0/token1 order
+    // does not matter.
+    reserve0: toRawAmount(baseReserve, baseDecimals),
+    reserve1: toRawAmount(quoteReserve, quoteDecimals),
+    kLast,
+    lpMtRatio,
+  });
+  return new BigNumber(effective.toString()).div(
+    new BigNumber(10).pow(lpDecimals),
+  );
+}
+
+/** The only extra reads needed for the fee mint: `kLast` and `lpMtRatio`. */
+export async function fetchAMMV2MintFeeParams(
   chainId: number,
   poolAddress: string,
-): Promise<bigint> {
-  // DODO-deployed pairs (chains with the dynamic-fee router) expose a
-  // configurable lpMtRatio; original Uniswap pairs do not have the method.
-  const hasLpMtRatio = !!getUniswapV2Router02ContractAddressByChainId(chainId);
-  const [totalSupply, reserves, kLast, lpMtRatio] = await Promise.all([
-    fetchUniswapV2PairTotalSupply(chainId, poolAddress),
-    fetchUniswapV2PairGetReserves(chainId, poolAddress),
+): Promise<{ kLast: bigint; lpMtRatio: bigint }> {
+  const [kLast, lpMtRatio] = await Promise.all([
     fetchUniswapV2PairKLast(chainId, poolAddress),
-    hasLpMtRatio
-      ? fetchUniswapV2PairLpMtRatio(chainId, poolAddress)
-      : Promise.resolve(UNISWAP_V2_DEFAULT_LP_MT_RATIO),
+    // DODO-deployed pairs expose a configurable lpMtRatio; original Uniswap
+    // pairs do not have the method and hardcode 1/6. Both calls share one
+    // multicall: an RPC failure also rejects kLast (so the query still
+    // errors), while lpMtRatio failing alone means the method is missing.
+    fetchUniswapV2PairLpMtRatio(chainId, poolAddress).catch(
+      () => UNISWAP_V2_DEFAULT_LP_MT_RATIO,
+    ),
   ]);
-  return getAMMV2MintFeeLiquidity({
-    totalSupply: BigInt(totalSupply.toString()),
-    reserve0: BigInt(reserves._reserve0.toString()),
-    reserve1: BigInt(reserves._reserve1.toString()),
+  return {
     kLast: BigInt(kLast.toString()),
     lpMtRatio: BigInt(lpMtRatio.toString()),
-  });
+  };
 }
