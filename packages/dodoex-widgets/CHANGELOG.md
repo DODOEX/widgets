@@ -1,3 +1,11 @@
+# [@dodoex/widgets-v3.20.1](https://github.com/DODOEX/widgets/compare/@dodoex/widgets-v3.20.0...@dodoex/widgets-v3.20.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **pool:** account for AMM V2 fee mint when removing liquidity ([6525fe0](https://github.com/DODOEX/widgets/commit/6525fe06465658d32f3c5841b2832e45f2b97501))
+* **pool:** refresh AMM V2 fee mint query after tx and scope its error ([ac6e491](https://github.com/DODOEX/widgets/commit/ac6e491822ad75a0551a6cbb32999f7c0cdd3fa1))
+
 # [@dodoex/widgets-v3.20.0](https://github.com/DODOEX/widgets/compare/@dodoex/widgets-v3.19.0...@dodoex/widgets-v3.20.0) (2026-12-14)
 
 
