@@ -62,6 +62,7 @@ export function RemovePoolOperate({
 
   const { slipper, setSlipper, slipperValue, resetSlipper } = useSlipper({
     address: pool?.address,
+    type: pool?.type,
   });
 
   const { isBase, checkToken, checkTokenType, setCheckToken } =
