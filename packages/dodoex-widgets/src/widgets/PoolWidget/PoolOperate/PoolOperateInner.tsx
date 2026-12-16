@@ -70,20 +70,11 @@ export default function PoolOperateInner({
       })
     : undefined;
 
-  // The AMM V2 fee mint query only feeds withdrawable amounts, so it only
-  // blocks the remove tab and leaves adding liquidity usable.
-  const removeAmountError =
-    operateTab === OperateTab.Remove && balanceInfo.withdrawAmountError;
-  if (
-    balanceInfo.error ||
-    removeAmountError ||
-    pmmStateQuery.error ||
-    errorRefetch
-  ) {
+  if (balanceInfo.error || pmmStateQuery.error || errorRefetch) {
     return (
       <FailedList
         refresh={() => {
-          if (balanceInfo.error || removeAmountError) {
+          if (balanceInfo.error) {
             balanceInfo.refetch();
           }
           if (pmmStateQuery.error) {

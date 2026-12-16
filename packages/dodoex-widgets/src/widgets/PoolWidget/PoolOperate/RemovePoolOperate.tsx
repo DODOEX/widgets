@@ -39,6 +39,7 @@ import { toWei } from '../../../utils';
 import { TokenInfo } from '../../../hooks/Token';
 import { usePrevious } from '../../MiningWidget/hooks/usePrevious';
 import { useWalletInfo } from '../../../hooks/ConnectWallet/useWalletInfo';
+import { FailedList } from '../../../components/List/FailedList';
 
 export function RemovePoolOperate({
   submittedBack: submittedBackProps,
@@ -299,6 +300,20 @@ export function RemovePoolOperate({
 
   const baseTokenBalanceUpdateLoading = false;
   const quoteBalanceUpdateLoading = false;
+
+  // General balance errors are handled by PoolOperateInner for the whole
+  // panel. The AMM V2 fee mint query only feeds withdrawable amounts, so its
+  // error is shown inside the remove tab and the add tab stays reachable.
+  if (balanceInfo.withdrawAmountError) {
+    return (
+      <FailedList
+        refresh={balanceInfo.refetch}
+        sx={{
+          my: 40,
+        }}
+      />
+    );
+  }
 
   return (
     <>

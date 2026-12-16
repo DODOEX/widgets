@@ -1,4 +1,4 @@
-import { PoolType } from '@dodoex/api';
+import { CONTRACT_QUERY_KEY, PoolType } from '@dodoex/api';
 import { useQuery } from '@tanstack/react-query';
 import { BigNumber } from 'bignumber.js';
 import { poolApi } from '../utils';
@@ -168,7 +168,16 @@ export function usePoolBalanceInfo({
 
   const isAMMV2 = type === 'AMMV2';
   const ammV2MintFeeQuery = useQuery({
-    queryKey: ['pool', 'ammV2MintFeeLiquidity', chainId, address],
+    // Under CONTRACT_QUERY_KEY so it is invalidated after every tx together
+    // with totalSupply/reserves; a stale value would double count the fee LP
+    // once a mint/burn has already minted it.
+    queryKey: [
+      CONTRACT_QUERY_KEY,
+      'pool',
+      'ammV2MintFeeLiquidity',
+      chainId,
+      address,
+    ],
     enabled: isAMMV2 && !!chainId && !!address,
     queryFn: () =>
       fetchAMMV2MintFeeLiquidity(chainId as number, address as string),
