@@ -1,3 +1,10 @@
+# [@dodoex/widgets-v3.20.2](https://github.com/DODOEX/widgets/compare/@dodoex/widgets-v3.20.1...@dodoex/widgets-v3.20.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **widgets:** upgrade @dodoex/dodo-contract-request to 1.37.0 ([d221fea](https://github.com/DODOEX/widgets/commit/d221feac0be1d7b51c31352c57520f3868389ecb))
+
 # [@dodoex/widgets-v3.20.1](https://github.com/DODOEX/widgets/compare/@dodoex/widgets-v3.20.0...@dodoex/widgets-v3.20.1) (2026-12-16)
 
 
